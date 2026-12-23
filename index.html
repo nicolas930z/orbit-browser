@@ -127,6 +127,25 @@
       border-bottom: 1px solid #303548;
     }
     .nav-group { display: flex; gap: 3px; }
+    .mode-switch {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      padding: 3px;
+      border-radius: 11px;
+      background: #151a28;
+    }
+    .mode-button {
+      padding: 7px 10px;
+      border: 0;
+      border-radius: 8px;
+      color: #aab1c4;
+      font-size: 11px;
+      white-space: nowrap;
+      background: transparent;
+      cursor: pointer;
+    }
+    .mode-button.active { color: #f3efff; background: #4a416a; }
     .icon-button {
       width: 35px;
       height: 35px;
@@ -227,6 +246,7 @@
       transition: transform .18s, border-color .18s, background .18s;
     }
     .shortcut:hover { transform: translateY(-2px); border-color: #655b91; background: #242a3d; }
+    .shortcut[hidden] { display: none; }
     .shortcut-icon { width: 33px; height: 33px; display: grid; place-items: center; border-radius: 11px; font-size: 15px; font-weight: 700; }
     .shortcut span:last-child { font-size: 12px; }
     .purple { color: #d8caff; background: #6a52a544; }
@@ -255,14 +275,63 @@
       backdrop-filter: blur(12px);
     }
     .open-external.visible { display: flex; }
+    .server-page {
+      position: absolute;
+      inset: 0;
+      overflow: auto;
+      display: flex;
+      justify-content: center;
+      background: radial-gradient(ellipse at 50% 12%, #41366c44, transparent 38%), #121725;
+    }
+    .reader-card {
+      width: min(760px, calc(100% - 32px));
+      align-self: flex-start;
+      margin: 34px 0;
+      padding: clamp(20px, 5vw, 42px);
+      border: 1px solid #30364a;
+      border-radius: 18px;
+      background: #1a2030;
+      box-shadow: 0 16px 50px #090b1460;
+    }
+    .reader-label { margin: 0 0 10px; color: #b6a5ff; font-size: 11px; letter-spacing: .13em; text-transform: uppercase; }
+    .reader-card h2 { margin: 0 0 8px; color: #f3f0ff; font-size: clamp(24px, 5vw, 34px); letter-spacing: -.03em; }
+    .reader-description { margin: 0 0 22px; color: #aeb5c9; font-size: 14px; }
+    .reader-extract { color: #d3d7e4; font-size: 15px; line-height: 1.8; white-space: pre-wrap; }
+    .reader-results { display: grid; gap: 10px; margin-top: 20px; }
+    .reader-result {
+      display: block;
+      width: 100%;
+      padding: 14px 15px;
+      border: 1px solid #343a50;
+      border-radius: 12px;
+      color: #e9e6f4;
+      text-align: left;
+      background: #22283a;
+      cursor: pointer;
+    }
+    .reader-result:hover { border-color: #8d78e9; background: #292e43; }
+    .reader-result strong { display: block; margin-bottom: 5px; font-size: 14px; }
+    .reader-result span { color: #aab1c4; font-size: 12px; line-height: 1.5; }
+    .reader-message { color: #b8bfd1; font-size: 14px; line-height: 1.65; }
+    .reader-action {
+      margin-top: 16px;
+      padding: 9px 13px;
+      border: 1px solid #655b91;
+      border-radius: 9px;
+      color: #f0ebff;
+      background: #322c4a;
+      cursor: pointer;
+    }
 
     @media (max-width: 650px) {
       .tabbar { padding-right: 8px; padding-left: 9px; }
       .brand { margin-right: 7px; }
       .brand-name { display: none; }
-      .toolbar { gap: 3px; padding: 8px; }
+      .toolbar { flex-wrap: wrap; gap: 6px; padding: 8px; }
       .icon-button { width: 32px; }
       .nav-group { gap: 0; }
+      .mode-switch { margin-left: auto; }
+      .address-wrap { order: 3; flex: 1 1 100%; }
       .search-hint { display: none; }
       .shortcut-grid { grid-template-columns: repeat(2, 1fr); }
       .start-inner { padding-top: 56px; }
@@ -283,6 +352,10 @@
         <button class="icon-button" id="forward" aria-label="Vorwärts" title="Vorwärts" disabled>›</button>
         <button class="icon-button" id="reload" aria-label="Neu laden" title="Neu laden">↻</button>
         <button class="icon-button" id="home" aria-label="Startseite" title="Startseite">⌂</button>
+      </div>
+      <div class="mode-switch" role="group" aria-label="Lademodus">
+        <button class="mode-button active" id="mode-direct" type="button" aria-pressed="true">Direkt</button>
+        <button class="mode-button" id="mode-server" type="button" aria-pressed="false">Orbit-Server</button>
       </div>
       <form class="address-wrap" id="address-form">
         <span class="secure-icon" aria-hidden="true">⌕</span>
@@ -305,12 +378,13 @@
           <input id="search-input" type="text" placeholder="Im Web suchen oder Adresse eingeben…" aria-label="Im Web suchen">
           <span class="search-hint">Enter ↵</span>
         </form>
-        <div class="section-heading"><h2>Einbettbare Schnellzugriffe</h2></div>
+        <div class="section-heading"><h2 id="shortcut-heading">Einbettbare Schnellzugriffe</h2></div>
         <div class="shortcut-grid">
-          <a class="shortcut" href="https://www.openstreetmap.org/export/embed.html?bbox=13.34%2C52.49%2C13.43%2C52.55&amp;layer=mapnik" data-url="https://www.openstreetmap.org/export/embed.html?bbox=13.34%2C52.49%2C13.43%2C52.55&amp;layer=mapnik"><span class="shortcut-icon green">⌖</span><span>OpenStreetMap</span></a>
-          <a class="shortcut" href="https://example.com/" data-url="https://example.com/"><span class="shortcut-icon blue">e</span><span>Example Domain</span></a>
+          <a class="shortcut" href="https://www.openstreetmap.org/export/embed.html?bbox=13.34%2C52.49%2C13.43%2C52.55&amp;layer=mapnik" data-url="https://www.openstreetmap.org/export/embed.html?bbox=13.34%2C52.49%2C13.43%2C52.55&amp;layer=mapnik" data-mode="direct"><span class="shortcut-icon green">⌖</span><span>OpenStreetMap</span></a>
+          <a class="shortcut" href="https://example.com/" data-url="https://example.com/" data-mode="direct"><span class="shortcut-icon blue">e</span><span>Example Domain</span></a>
+          <a class="shortcut" href="https://en.wikipedia.org/wiki/Main_Page" data-url="https://en.wikipedia.org/wiki/Main_Page" data-mode="server"><span class="shortcut-icon purple">W</span><span>Wikipedia (Server)</span></a>
         </div>
-        <div class="notice"><strong>Hinweis:</strong> Die Schnellzugriffe sind auf einbettbare Seiten beschränkt. Andere Websites können das Anzeigen im Browser aus Sicherheitsgründen blockieren; dann kannst du sie über „In neuem Tab öffnen“ aufrufen.</div>
+        <div class="notice" id="start-notice"><strong>Direkt:</strong> Die Zielseite wird von deinem Browser geladen. Manche Websites blockieren die Anzeige hier; nutze dann „In neuem Tab öffnen“.</div>
       </div>
     </div>
   </template>
@@ -321,6 +395,8 @@
     const address = document.querySelector("#address");
     const backButton = document.querySelector("#back");
     const forwardButton = document.querySelector("#forward");
+    const directModeButton = document.querySelector("#mode-direct");
+    const serverModeButton = document.querySelector("#mode-server");
     const bookmarkButton = document.querySelector("#bookmark");
     const bookmarksKey = "orbit-bookmarks";
     let tabs = [];
@@ -373,12 +449,29 @@
       const tab = activeTab();
       backButton.disabled = !tab || tab.index <= 0;
       forwardButton.disabled = !tab || tab.index >= tab.history.length - 1;
+      directModeButton.classList.toggle("active", tab?.mode !== "server");
+      directModeButton.setAttribute("aria-pressed", String(tab?.mode !== "server"));
+      serverModeButton.classList.toggle("active", tab?.mode === "server");
+      serverModeButton.setAttribute("aria-pressed", String(tab?.mode === "server"));
       bookmarkButton.textContent = tab?.url && isBookmarked(tab.url) ? "★" : "☆";
       bookmarkButton.title = tab?.url && isBookmarked(tab.url) ? "Lesezeichen entfernen" : "Lesezeichen hinzufügen";
     }
 
     function showStartPage(tab) {
       content.replaceChildren(document.querySelector("#start-template").content.cloneNode(true));
+      const isServerMode = tab.mode === "server";
+      content.querySelector("#shortcut-heading").textContent = isServerMode
+        ? "Über Orbit-Server"
+        : "Einbettbare Schnellzugriffe";
+      content.querySelector("#start-notice").textContent = isServerMode
+        ? "Im Server-Modus werden Wikipedia-Suchen und Artikel vereinfacht über Orbit geladen. Andere Seiten sind hier nicht freigegeben."
+        : "Direkt lädt die Zielseite in deinem Browser. Manche Websites blockieren die Anzeige hier; nutze dann „In neuem Tab öffnen“.";
+      content.querySelector("#search-input").placeholder = isServerMode
+        ? "Wikipedia über Orbit durchsuchen…"
+        : "Im Web suchen oder Adresse eingeben…";
+      content.querySelectorAll(".shortcut").forEach((link) => {
+        link.hidden = link.dataset.mode !== tab.mode;
+      });
       const form = content.querySelector("[data-search-form]");
       form.addEventListener("submit", (event) => {
         event.preventDefault();
@@ -396,6 +489,10 @@
     }
 
     function showPage(tab) {
+      if (tab.mode === "server") {
+        showServerPage(tab);
+        return;
+      }
       const frame = document.createElement("iframe");
       frame.className = "webview";
       frame.title = tab.title;
@@ -411,6 +508,140 @@
       address.value = tab.url;
     }
 
+    function parseServerTarget(value) {
+      const input = value.trim();
+      if (/^(https?:\/\/|en\.wikipedia\.org\/)/i.test(input)) {
+        let url;
+        try {
+          url = new URL(input.startsWith("http") ? input : `https://${input}`);
+        } catch {
+          return { error: "Diese Adresse kann Orbit im Server-Modus nicht lesen." };
+        }
+        if (url.hostname !== "en.wikipedia.org" || !url.pathname.startsWith("/wiki/")) {
+          return { error: "Im Server-Modus sind derzeit nur Wikipedia-Artikel freigegeben." };
+        }
+        let title;
+        try {
+          title = decodeURIComponent(url.pathname.slice("/wiki/".length)).replaceAll("_", " ");
+        } catch {
+          return { error: "Der Wikipedia-Artikeltitel ist ungültig." };
+        }
+        return title ? { type: "article", title } : { error: "Der Wikipedia-Artikel wurde nicht erkannt." };
+      }
+      if (/^[\w.-]+\.[a-z]{2,}(?:\/|$)/i.test(input) && !/\s/.test(input)) {
+        return { error: "Im Server-Modus sind derzeit nur Wikipedia-Artikel freigegeben." };
+      }
+      return input
+        ? { type: "search", query: input }
+        : { error: "Gib einen Suchbegriff oder eine Wikipedia-Adresse ein." };
+    }
+
+    function showServerMessage(tab, requestId, message) {
+      if (activeId !== tab.id || tab.requestId !== requestId) return;
+      const page = document.createElement("div");
+      page.className = "server-page";
+      const card = document.createElement("section");
+      card.className = "reader-card";
+      const label = document.createElement("p");
+      label.className = "reader-label";
+      label.textContent = "Orbit-Server";
+      const title = document.createElement("h2");
+      title.textContent = "Seite nicht verfügbar";
+      const text = document.createElement("p");
+      text.className = "reader-message";
+      text.textContent = message;
+      const switchButton = document.createElement("button");
+      switchButton.className = "reader-action";
+      switchButton.type = "button";
+      switchButton.textContent = "Zu Direkt wechseln";
+      switchButton.addEventListener("click", () => setMode("direct"));
+      card.append(label, title, text, switchButton);
+      page.append(card);
+      content.replaceChildren(page);
+    }
+
+    async function showServerPage(tab) {
+      const requestId = (tab.requestId || 0) + 1;
+      tab.requestId = requestId;
+      address.value = tab.url;
+      const target = parseServerTarget(tab.url);
+      if (target.error) {
+        showServerMessage(tab, requestId, target.error);
+        return;
+      }
+
+      const page = document.createElement("div");
+      page.className = "server-page";
+      const card = document.createElement("section");
+      card.className = "reader-card";
+      const label = document.createElement("p");
+      label.className = "reader-label";
+      label.textContent = "Wird sicher über Orbit geladen";
+      const loading = document.createElement("p");
+      loading.className = "reader-message";
+      loading.textContent = "Lade Wikipedia…";
+      card.append(label, loading);
+      page.append(card);
+      content.replaceChildren(page);
+
+      const endpoint = target.type === "search"
+        ? `/api/search?q=${encodeURIComponent(target.query)}`
+        : `/api/page?title=${encodeURIComponent(target.title)}`;
+
+      try {
+        const response = await fetch(endpoint, { headers: { Accept: "application/json" } });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || "Die Anfrage ist fehlgeschlagen.");
+        if (activeId !== tab.id || tab.requestId !== requestId) return;
+        card.replaceChildren(label);
+
+        if (target.type === "search") {
+          const heading = document.createElement("h2");
+          heading.textContent = `Wikipedia-Suche: ${target.query}`;
+          const results = document.createElement("div");
+          results.className = "reader-results";
+          (data.pages || []).forEach((result) => {
+            const button = document.createElement("button");
+            button.className = "reader-result";
+            button.type = "button";
+            const resultTitle = document.createElement("strong");
+            resultTitle.textContent = result.title;
+            const description = document.createElement("span");
+            description.textContent = result.description || result.excerpt || "Wikipedia-Artikel";
+            button.append(resultTitle, description);
+            button.addEventListener("click", () => {
+              const articleUrl = `https://en.wikipedia.org/wiki/${encodeURIComponent(result.key || result.title.replaceAll(" ", "_"))}`;
+              navigate(articleUrl);
+            });
+            results.append(button);
+          });
+          if (!results.childElementCount) {
+            const empty = document.createElement("p");
+            empty.className = "reader-message";
+            empty.textContent = "Keine passenden Artikel gefunden.";
+            card.append(heading, empty);
+          } else {
+            card.append(heading, results);
+          }
+          tab.title = `Suche: ${target.query}`;
+        } else {
+          const heading = document.createElement("h2");
+          heading.textContent = data.title || target.title;
+          const description = document.createElement("p");
+          description.className = "reader-description";
+          description.textContent = data.description || "Wikipedia-Artikel";
+          const extract = document.createElement("p");
+          extract.className = "reader-extract";
+          extract.textContent = data.extract || "Für diesen Artikel ist keine Textzusammenfassung verfügbar.";
+          card.append(heading, description, extract);
+          tab.title = data.title || target.title;
+        }
+        renderTabs();
+      } catch {
+        showServerMessage(tab, requestId, "Orbit konnte Wikipedia gerade nicht erreichen. Prüfe später noch einmal oder wechsle in den Direkt-Modus.");
+      }
+    }
+
     function selectTab(id) {
       activeId = id;
       const tab = activeTab();
@@ -422,7 +653,7 @@
     }
 
     function newTab() {
-      const tab = { id: nextId++, title: "Neuer Tab", history: [], index: -1, url: "" };
+      const tab = { id: nextId++, title: "Neuer Tab", history: [], index: -1, url: "", mode: activeTab()?.mode || "direct" };
       tabs.push(tab);
       selectTab(tab.id);
     }
@@ -449,9 +680,9 @@
     }
 
     function navigate(value, replace = false) {
-      const url = resolveInput(value);
-      if (!url) return;
       const tab = activeTab();
+      const url = tab?.mode === "server" ? value.trim() : resolveInput(value);
+      if (!url) return;
       if (!tab) return;
       if (replace && tab.index >= 0) tab.history[tab.index] = url;
       else {
@@ -460,8 +691,13 @@
         tab.index = tab.history.length - 1;
       }
       tab.url = url;
-      try { tab.title = new URL(url).hostname || "Webseite"; }
-      catch { tab.title = "Webseite"; }
+      if (tab.mode === "server") {
+        const target = parseServerTarget(url);
+        tab.title = target.type === "article" ? target.title : target.type === "search" ? `Suche: ${target.query}` : "Orbit-Server";
+      } else {
+        try { tab.title = new URL(url).hostname || "Webseite"; }
+        catch { tab.title = "Webseite"; }
+      }
       renderTabs();
       showPage(tab);
       updateControls();
@@ -474,9 +710,28 @@
       if (next < 0 || next >= tab.history.length) return;
       tab.index = next;
       tab.url = tab.history[next];
-      try { tab.title = new URL(tab.url).hostname || "Webseite"; }
-      catch { tab.title = "Webseite"; }
+      if (tab.mode === "server") {
+        const target = parseServerTarget(tab.url);
+        tab.title = target.type === "article" ? target.title : target.type === "search" ? `Suche: ${target.query}` : "Orbit-Server";
+      } else {
+        try { tab.title = new URL(tab.url).hostname || "Webseite"; }
+        catch { tab.title = "Webseite"; }
+      }
       showPage(tab);
+      renderTabs();
+      updateControls();
+    }
+
+    function setMode(mode) {
+      const tab = activeTab();
+      if (!tab || tab.mode === mode) return;
+      if (mode === "direct" && tab.url && !/^https?:\/\//i.test(tab.url)) {
+        tab.url = resolveInput(tab.url);
+        if (tab.index >= 0) tab.history[tab.index] = tab.url;
+      }
+      tab.mode = mode;
+      if (tab.url) showPage(tab);
+      else showStartPage(tab);
       renderTabs();
       updateControls();
     }
@@ -486,6 +741,8 @@
       navigate(address.value);
     });
     document.querySelector("#new-tab").addEventListener("click", newTab);
+    directModeButton.addEventListener("click", () => setMode("direct"));
+    serverModeButton.addEventListener("click", () => setMode("server"));
     document.querySelector("#back").addEventListener("click", () => moveHistory(-1));
     document.querySelector("#forward").addEventListener("click", () => moveHistory(1));
     document.querySelector("#reload").addEventListener("click", () => {
